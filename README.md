@@ -111,7 +111,6 @@ Statuts possibles d'une commande : `panier`, `en_attente`, `acceptee`, `refusee`
 ## Pistes d'amélioration
 
 - Externaliser la chaîne de connexion dans `App.config` au lieu de la coder en dur.
-- Hacher les mots de passe des utilisateurs (actuellement comparés en clair).
 - Activer SSL pour la connexion MySQL.
 - Ajouter le script SQL de création de la base au dépôt.
 
