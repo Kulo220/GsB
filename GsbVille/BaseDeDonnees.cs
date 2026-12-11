@@ -48,26 +48,27 @@ namespace Mission1AP3
 
             try
             {
-                string maRequete = "SELECT id, nom, role, id_praticien FROM utilisateur "
-                                 + "WHERE nom = @identifiant AND mdp = @motDePasse";
+                // On ne filtre plus sur le mot de passe, seulement sur le nom
+                string maRequete = "SELECT id, nom, role, id_praticien, mot_de_passe FROM utilisateur "
+                                 + "WHERE nom = @identifiant";
                 MySqlCommand commande = new MySqlCommand(maRequete, laConnexion);
                 commande.Parameters.AddWithValue("@identifiant", identifiant);
-                commande.Parameters.AddWithValue("@motDePasse", motDePasse);
 
-                // "using" ferme le reader même en cas d'erreur (sinon la connexion reste bloquée)
                 using (MySqlDataReader lecteur = commande.ExecuteReader())
                 {
                     if (!lecteur.Read())
-                    {
-                        return null; // aucun compte avec ce nom et ce mot de passe
-                    }
+                        return null; // utilisateur inconnu
+
+                    // Vérification du mot de passe saisi contre le hash stocké
+                    string hashStocke = lecteur.GetString("mot_de_passe");
+                    if (!BCrypt.Net.BCrypt.Verify(motDePasse, hashStocke))
+                        return null; // mauvais mot de passe
 
                     UtilisateurConnecte utilisateur = new UtilisateurConnecte();
                     utilisateur.Id = lecteur.GetInt32("id");
                     utilisateur.Nom = lecteur.GetString("nom");
                     utilisateur.Role = lecteur.GetString("role");
 
-                    // id_praticien est NULL pour l'admin
                     int colonnePraticien = lecteur.GetOrdinal("id_praticien");
                     if (lecteur.IsDBNull(colonnePraticien))
                         utilisateur.IdPraticien = null;
